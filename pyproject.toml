@@ -4,18 +4,18 @@ build-backend = "briefcase.integrations.setuptools.build_meta"
 
 [project]
 name = "playwright-recorder"
-version = "0.2.0"
+version = "0.2.1"
 description = "Android WebView recorder that generates Python Playwright scripts."
 readme = "README.md"
 requires-python = ">=3.13"
 authors = [{ name = "Vxelkyyy-001y" }]
 license = { text = "MIT" }
-dependencies = ["toga>=0.6.0"]
+dependencies = ["toga==0.6.0"]
 
 [tool.briefcase]
 project_name = "Playwright Recorder"
 bundle = "com.vxelkyyy"
-version = "0.2.0"
+version = "0.2.1"
 url = "https://github.com/Vxelkyyy-001y/Playwright-Recorder-Android"
 license = "MIT"
 author = "Vxelkyyy-001y"
@@ -25,12 +25,15 @@ author_email = ""
 formal_name = "Playwright Recorder"
 description = "Record website interactions and generate Python Playwright code."
 sources = ["src/playwright_recorder"]
-requires = ["toga>=0.6.0"]
+requires = ["toga==0.6.0"]
 
 [tool.briefcase.app.playwright_recorder.android]
-requires = ["toga-android>=0.6.0"]
+requires = ["toga-android==0.6.0"]
 base_theme = "Theme.Material3.DayNight"
-build_gradle_dependencies = ["com.google.android.material:material:1.12.0"]
+build_gradle_dependencies = [
+    "com.google.android.material:material:1.12.0",
+    "androidx.webkit:webkit:1.15.0",
+]
 build_gradle_extra_content = """
 chaquopy.defaultConfig.staticProxy("toga_android.widgets.internal.webview")
 """

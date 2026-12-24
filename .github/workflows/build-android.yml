@@ -1,0 +1,71 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Briefcase
+        run: python -m pip install --upgrade pip briefcase
+
+      - name: Create Android project
+        run: |
+          set +o pipefail
+          yes | briefcase create android
+
+      - name: Build Android project
+        run: |
+          set +o pipefail
+          yes | briefcase build android
+
+      - name: Package Android APK
+        run: |
+          set +o pipefail
+          yes | briefcase package android -p debug-apk
+
+      - name: Collect APK
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          APK_PATH="$(find dist -type f -name '*.apk' -print -quit)"
+
+          if [ -z "$APK_PATH" ]; then
+            echo "No APK was produced."
+            find build dist -type f 2>/dev/null || true
+            exit 1
+          fi
+
+          cp "$APK_PATH" artifacts/Playwright-Recorder-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Playwright-Recorder-APK
+          path: artifacts/Playwright-Recorder-debug.apk
+          if-no-files-found: error
+          retention-days: 14
